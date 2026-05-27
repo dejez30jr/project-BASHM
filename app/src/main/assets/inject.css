@@ -1,0 +1,22 @@
+.ads,
+.sponsored,
+[aria-label="Advertisement"] {
+    display: none !important;
+}
+
+body {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.fi-sidebar-header {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.fi-logo,
+.fi-logo img {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
