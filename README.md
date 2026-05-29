@@ -92,6 +92,22 @@ app/src/main/
 ```
 
 
+## Konfigurasi
+
+Untuk mengganti URL target WebView, edit file `app/src/main/java/com/hanz/management/Config.kt`:
+
+```kotlin
+object Config {
+    const val BASE_URL = "https://hanz.vanila.app/"  // ganti URL disini
+    // ...
+}
+```
+
+Kalau domain berubah, update juga:
+- `EXTERNAL_DOMAINS` di `Config.kt` (daftar domain yang dibuka di browser luar)
+- `android:host` di `AndroidManifest.xml` (untuk deep link / App Links)
+
+
 ## Build
 
 ```bash
