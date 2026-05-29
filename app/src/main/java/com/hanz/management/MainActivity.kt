@@ -145,40 +145,52 @@ class MainActivity : AppCompatActivity() {
             ): Boolean {
                 this@MainActivity.filePathCallback = filePathCallback
 
-                val takePictureIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-                if (takePictureIntent.resolveActivity(packageManager) != null) {
-                    val photoFile: File? = try {
-                        createImageFile()
-                    } catch (ex: Exception) {
-                        null
-                    }
+                val acceptTypes = fileChooserParams?.acceptTypes?.filter { it.isNotBlank() } ?: emptyList()
+                val isImage = acceptTypes.isEmpty() || acceptTypes.any { it.startsWith("image") }
+                val isVideo = acceptTypes.any { it.startsWith("video") }
 
-                    photoFile?.also {
-                        val photoURI: Uri = FileProvider.getUriForFile(
-                            this@MainActivity,
-                            "${packageName}.fileprovider",
-                            it
-                        )
-                        cameraImageUri = photoURI
-                        takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoURI)
+                val mimeType = when {
+                    acceptTypes.size == 1 -> acceptTypes[0]
+                    isImage && isVideo -> "*/*"
+                    isVideo -> "video/*"
+                    else -> "*/*"
+                }
+
+                val extraIntents = mutableListOf<Intent>()
+
+                if (isImage) {
+                    val takePictureIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                    if (takePictureIntent.resolveActivity(packageManager) != null) {
+                        val photoFile: File? = try { createImageFile() } catch (ex: Exception) { null }
+                        photoFile?.also {
+                            val photoURI: Uri = FileProvider.getUriForFile(
+                                this@MainActivity, "${packageName}.fileprovider", it
+                            )
+                            cameraImageUri = photoURI
+                            takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoURI)
+                        }
+                        extraIntents.add(takePictureIntent)
+                    }
+                }
+
+                if (isVideo) {
+                    val takeVideoIntent = Intent(MediaStore.ACTION_VIDEO_CAPTURE)
+                    if (takeVideoIntent.resolveActivity(packageManager) != null) {
+                        extraIntents.add(takeVideoIntent)
                     }
                 }
 
                 val contentSelectionIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
-                    type = "image/*"
-                }
-
-                val intentArray: Array<Intent?> = if (cameraImageUri != null) {
-                    arrayOf(takePictureIntent)
-                } else {
-                    emptyArray()
+                    type = mimeType
                 }
 
                 val chooserIntent = Intent(Intent.ACTION_CHOOSER).apply {
                     putExtra(Intent.EXTRA_INTENT, contentSelectionIntent)
-                    putExtra(Intent.EXTRA_TITLE, "Image Chooser")
-                    putExtra(Intent.EXTRA_INITIAL_INTENTS, intentArray)
+                    putExtra(Intent.EXTRA_TITLE, "File Chooser")
+                    if (extraIntents.isNotEmpty()) {
+                        putExtra(Intent.EXTRA_INITIAL_INTENTS, extraIntents.toTypedArray())
+                    }
                 }
 
                 try {
