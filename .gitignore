@@ -19,3 +19,7 @@ gradle-*/
 *.zip
 *.tar.gz
 *.rar
+
+# Signing
+release-key.jks
+keystore.properties
